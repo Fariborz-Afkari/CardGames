@@ -62,28 +62,7 @@ namespace DeadManDraws
         // ------------------------------------------------------------------
         // New game
         // ------------------------------------------------------------------
-        //public void StartNewGame(int playerCount, int hardness)
-        //{
-        //    if (Engine == null) return;
 
-        //    var players = new List<PlayerData>();
-        //    for (int i = 0; i < playerCount; i++)
-        //    {
-        //        players.Add(new PlayerData
-        //        {
-        //            PlayerId = i,
-        //            PlayerName = i == 0 ? "You" : "AI " + i,
-        //            IsHuman = i == 0,
-        //            AvatarIndex = i,
-        //            Hardness = hardness
-        //        });
-        //    }
-
-        //    Engine.InitGame(playerCount, hardness, players, _cardPool);
-
-        //    // مرحله انتخاب آواتار
-        //    _ui.OpenAvatarSelection(_humanAvatar, OnHumanAvatarChosen);
-        //}
         public void StartNewGame(int playerCount, int hardness, float speed)
         {
             if (Engine == null) return;
@@ -218,7 +197,7 @@ namespace DeadManDraws
         // ------------------------------------------------------------------
         public void BeginTurn()
         {
-            if (Engine.CheckGameOver()) { EndGame(); return; }
+            if (Engine.CheckGameOver()) { EndGame("beginturn"); return; }
 
             var p = Engine.CurrentPlayer;
             _ui.HighlightTurn(p.PlayerId);
@@ -241,10 +220,20 @@ namespace DeadManDraws
         }
         private IEnumerator DrawRoutine()
         {
+            Debug.Log("1 - 1");
             SetState(GameState.ResolvingAbility);
 
             var c = Engine.DrawCard();
-            if (c == null) { EndGame(); yield break; }
+            Debug.Log("1 - 2");
+            if (c == null)
+            {
+                Debug.Log("1 - 3");
+                EndTurn();
+                Debug.Log("1 - 4");
+                EndGame("drawroutin");
+                Debug.Log("1 - 5");
+                yield break;
+            }
 
             if (_audio) _audio.PlayDraw();
             if (_animation) _animation.AnimateDrawCard(c);
@@ -292,7 +281,15 @@ namespace DeadManDraws
             //    yield break;
             //}
 
-            if (Engine.IsDeckEmpty) { EndGame(); yield break; }
+            if (Engine.IsDeckEmpty)
+            {
+                Debug.Log("2 - 1");
+                EndTurn();
+                Debug.Log("2 - 2");
+                EndGame("palyerdrawcard");
+                Debug.Log("2 - 3");
+                yield break;
+            }
 
             if (Engine.KrakenForcedDraws > 0)
             {
@@ -304,89 +301,7 @@ namespace DeadManDraws
 
             SetState(GameState.Playing);
         }
-        //private IEnumerator DrawRoutine()
-        //{
-        //    SetState(GameState.ResolvingAbility);
 
-        //    var c = Engine.DrawCard();
-        //    if (c == null) { EndGame(); yield break; }
-
-        //    if (_audio) _audio.PlayDraw();
-        //    if (_animation) _animation.AnimateDrawCard(c);
-        //    if (c == null) { EndGame(); yield break; }
-
-        //    if (_animation) _animation.AnimateDrawCard(c);
-        //    yield return new WaitForSeconds(D(0.35f));
-
-        //    var res = Engine.PlayCardForCurrentPlayer(c);
-        //    _ui.RefreshAll(Engine);
-        //    yield return new WaitForSeconds(D(0.25f));
-
-        //    // Kraken همین الان کشیده شد: فقط پیام بده، از شمارنده کم نکن
-        //    if (Engine.KrakenJustTriggered)
-        //    {
-        //        Engine.KrakenJustTriggered = false;
-        //        Engine.Notify($"کراکن: باید {Engine.KrakenForcedDraws} کارت دیگر بکشی!");
-        //        _ui.RefreshAll(Engine);
-        //        SetState(GameState.Playing);
-        //        yield break;
-        //    }
-        //    // اگر Kraken مجبور به کشیدن بیشتر کرد
-        //    // کارت‌های اجباری Kraken: هر بار یکی کم کن
-        //    if (Engine.KrakenForcedDraws > 0)
-        //    {
-        //        Engine.KrakenForcedDraws--;
-        //        if (Engine.KrakenForcedDraws > 0)
-        //            Engine.Notify($"کراکن: {Engine.KrakenForcedDraws} کارت دیگر بکش!");
-        //        _ui.RefreshAll(Engine);
-        //        SetState(GameState.Playing);
-        //        yield break;
-        //    }
-
-        //    //if (res.Busted)
-        //    //{
-        //    //    // کارت سوختنی همین الان روی BoardPanel نمایش داده شده
-        //    //    _ui.NotifyBurn();
-        //    //    yield return new WaitForSeconds(0.8f);
-
-        //    //    Engine.ExecutePendingBust();
-        //    //    _ui.RefreshAll(Engine);
-        //    //    yield return new WaitForSeconds(0.6f);
-
-        //    //    EndTurn();
-        //    //    yield break;
-        //    //}
-        //    if (res.Busted)
-        //    {
-        //        Debug.Log("[Flow] DrawRoutine: bust detected → calling BustRoutine");
-        //        yield return StartCoroutine(BustRoutine());
-        //        yield break;
-        //    }
-        //    if (res.NeedsTarget)
-        //    {
-        //        SetState(GameState.WaitingForInput);
-        //        HandlePendingUI(res);
-        //        yield break;
-        //    }
-
-        //    if (Engine.AwaitingOracleDecision)
-        //    {
-        //        int n = (Engine.CurrentPlayer.Trait == TraitType.Mystic) ? 3 : 1;
-        //        var peek = Engine.PeekCards(n);
-
-        //        if (peek.Count > 0)
-        //        {
-        //            _ui.ShowOraclePanel(peek);
-        //            SetState(GameState.WaitingForInput);
-        //            yield break;
-        //        }
-        //        Engine.CloseOracle();
-        //        SetState(GameState.Playing);
-        //    }
-
-        //    if (Engine.IsDeckEmpty) { EndGame(); yield break; }
-        //    SetState(GameState.Playing);
-        //}
 
         private void HandlePendingUI(PlayResult res)
         {
@@ -479,16 +394,26 @@ namespace DeadManDraws
 
         private void EndTurn()
         {
+            Debug.Log("3 - 1");
             SetState(GameState.TurnEnd);
-
+            Debug.Log("3 - 2");
             var p = Engine.CurrentPlayer;
-
+            Debug.Log("3 - 3");
             // اول انیمیشن جمع‌آوری، بعد انتقال به بانک
             _ui.AnimateCollect(p, () =>
             {
+                Debug.Log("3 - 4");
                 Engine.OnPlayerCollect();
+                Debug.Log("3 - 5");
                 Engine.NextTurn();
-                if (Engine.CheckGameOver()) { EndGame(); return; }
+                Debug.Log("3 - 6");
+                if (Engine.CheckGameOver())
+                {
+                    Debug.Log("3 - 7");
+                    EndGame("endturn");
+                    Debug.Log("3 - 8");
+                    return;
+                }
                 BeginTurn();
             });
         }
@@ -503,14 +428,14 @@ namespace DeadManDraws
             int guard = 0;
             while (guard++ < 64)
             {
-                if (Engine.IsDeckEmpty) { EndGame(); yield break; }
+                if (Engine.IsDeckEmpty) { EndGame("aiturnroutine"); yield break; }
 
                 bool mustDraw = Engine.DrawnThisTurn < 1;
                 if (!mustDraw && !_ai.WantsToDraw(p) && Engine.KrakenForcedDraws == 0) break;
 
                 SetState(GameState.ResolvingAbility);
                 var c = Engine.DrawCard();
-                if (c == null) { EndGame(); yield break; }
+                if (c == null) { EndGame("aiturnroutine 2"); yield break; }
 
                 if (_audio) _audio.PlayDraw();
                 if (_animation) _animation.AnimateDrawCard(c);
@@ -600,132 +525,7 @@ namespace DeadManDraws
 
             EndTurn();
         }
-        //private IEnumerator AITurnRoutine(PlayerData p)
-        //{
-        //    yield return new WaitForSeconds(D(0.5f));
 
-        //    int guard = 0;
-        //    while (guard++ < 64)
-        //    {
-        //        if (Engine.IsDeckEmpty) { EndGame(); yield break; }
-        //        // AI باید حداقل یک کارت در نوبتش بکشه
-        //        bool mustDraw = Engine.DrawnThisTurn < 1;
-        //        if (!mustDraw && !_ai.WantsToDraw(p) && Engine.KrakenForcedDraws == 0) break;
-
-        //        SetState(GameState.ResolvingAbility);
-        //        var c = Engine.DrawCard();
-        //        if (c == null) { EndGame(); yield break; }
-
-        //        if (_audio) _audio.PlayDraw();
-        //        if (_animation) _animation.AnimateDrawCard(c);
-        //        if (c == null) { EndGame(); yield break; }
-
-        //        if (_animation) _animation.AnimateDrawCard(c);
-        //        yield return new WaitForSeconds(D(0.35f));
-
-        //        var res = Engine.PlayCardForCurrentPlayer(c);
-        //        _ui.RefreshAll(Engine);
-        //        yield return new WaitForSeconds(D(0.25f));
-
-        //        //if (res.Busted)
-        //        //{
-        //        //    _ui.NotifyBurn();
-        //        //    yield return new WaitForSeconds(0.8f);
-
-        //        //    Engine.ExecutePendingBust();
-        //        //    _ui.RefreshAll(Engine);
-        //        //    yield return new WaitForSeconds(0.6f);
-
-        //        //    EndTurn();
-        //        //    yield break;
-        //        //}
-        //        if (res.Busted)
-        //        {
-        //            Debug.Log("[Flow] AITurnRoutine: bust detected → calling BustRoutine");
-        //            yield return StartCoroutine(BustRoutine());
-        //            yield break;
-        //        }
-        //        if (Engine.AwaitingCannonTarget)
-        //        {
-        //            var t = _ai.PickCannonTarget(c.CardType);
-        //            if (t != null && t.Bank.Count > 0)
-        //            {
-        //                var best = t.Bank[0];
-        //                foreach (var bc in t.Bank) if (bc.Value > best.Value) best = bc;
-        //                Engine.ResolveCannonCard(t, best);
-        //            }
-        //            else
-        //            {
-        //                Engine.ResolveCannonCard(null, null);
-        //            }
-        //            yield return new WaitForSeconds(D(0.35f));
-        //        }
-
-        //        if (Engine.AwaitingHookCard)
-        //        {
-        //            var h = (p.Bank.Count > 0) ? _ai.PickHookCard() : null;
-        //            Engine.ResolveHookSelection(h);
-        //            yield return new WaitForSeconds(D(0.35f));
-
-        //            if (Engine.PendingBust)
-        //            {
-        //                yield return StartCoroutine(BustRoutine());
-        //                yield break;
-        //            }
-        //        }
-
-        //        if (Engine.AwaitingMapChoice)
-        //        {
-        //            var m = (Engine.PendingMapChoices != null && Engine.PendingMapChoices.Count > 0)
-        //                ? _ai.PickMapCard() : null;
-        //            Engine.ResolveMapChoice(m);
-        //            yield return new WaitForSeconds(D(0.35f));
-
-        //            if (Engine.PendingBust)
-        //            {
-        //                yield return StartCoroutine(BustRoutine());
-        //                yield break;
-        //            }
-        //        }
-
-        //        if (Engine.AwaitingSwordTarget)
-        //        {
-        //            var t = _ai.PickSwordTarget();
-        //            if (t != null && t.Bank.Count > 0)
-        //            {
-        //                var best = t.Bank[0];
-        //                foreach (var bc in t.Bank) if (bc.Value > best.Value) best = bc;
-        //                Engine.ResolveSwordCard(t, best);
-        //            }
-        //            else
-        //            {
-        //                Engine.ResolveSwordCard(null, null);
-        //            }
-        //            yield return new WaitForSeconds(D(0.35f));
-        //        }
-
-        //        if (Engine.AwaitingOracleDecision)
-        //        {
-        //            int n = (p.Trait == TraitType.Mystic) ? 3 : 1;
-        //            var peek = Engine.PeekCards(n);
-        //            bool cont = peek.Count > 0 && _ai.WantsToContinueAfterOracle(p);
-        //            Engine.CloseOracle();
-        //            if (!cont) break;
-        //        }
-        //        if (Engine.KrakenJustTriggered)
-        //        {
-        //            Engine.KrakenJustTriggered = false;
-        //            continue;
-        //        }
-        //        if (Engine.KrakenForcedDraws > 0)
-        //        {
-        //            Engine.KrakenForcedDraws--;
-        //            continue;
-        //        }
-        //    }
-
-        //    EndTurn();
-        //}
         public void ContinueAfterResolution()
         {
             if (Engine.PendingBust)
@@ -748,50 +548,14 @@ namespace DeadManDraws
                 return;
             }
 
-            if (Engine.IsDeckEmpty) { EndGame(); return; }
+            if (Engine.IsDeckEmpty)
+            {
+                //EndGame("corafter"); 
+                return;
+            }
             SetState(GameState.Playing);
         }
 
-        //private IEnumerator BustRoutine()
-        //{
-        //    _ui.NotifyBurn();
-
-        //    // انیمیشن سوختن: کارت‌ها از تخته به سمت BurnDeck پرواز می‌کنند
-        //    if (_animation != null)
-        //        _animation.AnimateBurnCards(Engine.CurrentPlayer);
-
-        //    yield return new WaitForSeconds(0.8f);
-
-        //    Engine.ExecutePendingBust();
-        //    _ui.RefreshAll(Engine);
-        //    yield return new WaitForSeconds(0.5f);
-
-        //    EndTurn();
-        //}
-        //private IEnumerator BustRoutine()
-        //{
-        //    Debug.Log("[Flow] BustRoutine START");
-
-        //    if (_ui == null) { Debug.LogError("[Flow] _ui is NULL"); yield break; }
-        //    if (_animation == null) { Debug.LogWarning("[Flow] _animation is NULL — only notification will play"); }
-
-        //    _ui.NotifyBurn();
-
-        //    if (_animation != null)
-        //    {
-        //        Debug.Log("[Flow] Calling AnimateBurnCards");
-        //        _animation.AnimateBurnCards(Engine.CurrentPlayer);
-        //    }
-
-        //    yield return new WaitForSeconds(0.9f);
-
-        //    Debug.Log("[Flow] Executing pending bust");
-        //    Engine.ExecutePendingBust();
-        //    _ui.RefreshAll(Engine);
-        //    yield return new WaitForSeconds(0.5f);
-
-        //    EndTurn();
-        //}
         private IEnumerator BustRoutine()
         {
             if (_ui == null) { yield break; }
@@ -819,11 +583,20 @@ namespace DeadManDraws
         }
 
         // ------------------------------------------------------------------
-        private void EndGame()
+        private void EndGame(string fromX)
         {
-            SetState(GameState.GameOver);
-            var winner = Engine.GetWinner();
-            _ui.ShowGameOver(winner, Engine);
+            if (State != GameState.GameOver)
+            {
+                Debug.Log(fromX);
+                var p = Engine.CurrentPlayer;
+
+                SetState(GameState.GameOver);
+                var winner = Engine.GetWinner();
+                _ui.AnimateCollect(p, () =>
+                {
+                    _ui.ShowGameOver(winner, Engine);
+                });
+            }
         }
     }
 }

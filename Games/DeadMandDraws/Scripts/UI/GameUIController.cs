@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace DeadManDraws
@@ -49,6 +50,7 @@ namespace DeadManDraws
         public Button Help_Button;
         public Button GroupGame_Button;
         public Button StartPanel_BackButton;
+        public string firstSceneName;
 
         [Header("New Game Panel")]
         public GameObject NewGamePanel;
@@ -101,7 +103,9 @@ namespace DeadManDraws
         public GameObject GameOverPanel;
         public Image PlayerImage;                        // آواتار برنده
         public GameObject PlayerName;                    // Text یا RTLTextMeshPro
+        public GameObject PlayerName1;                    // Text یا RTLTextMeshPro
         public GameObject PlayerScore;                   // Text یا RTLTextMeshPro
+        public GameObject PlayerScore1;                   // Text یا RTLTextMeshPro
         public Transform PlayerAreaEndGame;              // محل نمایش بقیه بازیکن‌ها
         public GameObject EndGamePlayerPanelPrefab;      // Prefab پنل بازیکن (مثل PlayerPanelPrefab)
         public Button EndGamePopup_CloseButton;
@@ -192,7 +196,7 @@ namespace DeadManDraws
             Add(Continue_Button, () => { Click(); On(StartPanel, false); });
             Add(Help_Button, () => { Click(); On(HelpPanel, true); });
             Add(GroupGame_Button, () => { Click(); On(GroupGamePanel, true); });
-            Add(StartPanel_BackButton, () => { Click(); /* مسیر سین اصلی را اینجا ست کن */ });
+            Add(StartPanel_BackButton, () => { Click(); SceneManager.LoadScene(firstSceneName); });
 
             Add(Start_Button, () =>
             {
@@ -829,7 +833,7 @@ namespace DeadManDraws
         }
         public void NotifyBurn()
         {
-            Debug.Log("[UI] NotifyBurn called");
+            //Debug.Log("[UI] NotifyBurn called");
             ShowNotification("سوخت!");
             if (_audio) _audio.PlayBurn();
         }
@@ -921,7 +925,9 @@ namespace DeadManDraws
                 PlayerImage.sprite = def != null ? def.Image : null;
             }
             SetTextOn(PlayerName, winner.PlayerName);
+            SetTextOn(PlayerName1, winner.PlayerName);
             SetTextOn(PlayerScore, winner.ComputeScore().ToString());
+            SetTextOn(PlayerScore1, winner.ComputeScore().ToString());
 
             // ==================== بقیه بازیکن‌ها ====================
             BuildEndGamePlayerList(engine, winner);

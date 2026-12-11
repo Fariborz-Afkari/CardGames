@@ -9,6 +9,7 @@ namespace AngelVSZombie
 {
     public class GameFlowController : MonoBehaviour
     {
+        public Transform target;
         public GameUIController UI;
         public GameState CurrentState;
 
@@ -1109,7 +1110,13 @@ namespace AngelVSZombie
             yield return new WaitForSeconds(thinkTime);
 
             int aiSkillLevel = GetAiSkillLevel(aiPlayer);
-            AiPlayer localAi = new AiPlayer(aiPlayer, _engine, aiSkillLevel);
+            //AiPlayer localAi = new AiPlayer(aiPlayer, _engine, aiSkillLevel);
+
+            // *** مقداردهی _activePlayer برای اینکه CanCardEffectExecute درست کار کند ***
+            _activePlayer = aiPlayer;
+
+            // *** پاس دادن CanCardEffectExecute به AiPlayer ***
+            AiPlayer localAi = new AiPlayer(aiPlayer, _engine, aiSkillLevel, CanCardEffectExecute);
 
             while (true)
             {
@@ -1132,7 +1139,7 @@ namespace AngelVSZombie
                     bool animDone = false;
                     if (UiAnimator != null)
                     {
-                        UiAnimator.AnimateAIPlayCard(cardsToPlay[0], aiPlayer, () => animDone = true);
+                        UiAnimator.AnimateAIPlayCard(cardsToPlay[0], aiPlayer,target, () => animDone = true);
                         float timer = 0f;
                         while (!animDone && timer < 3f) { timer += Time.deltaTime; yield return null; }
                     }
@@ -1187,7 +1194,7 @@ namespace AngelVSZombie
                     bool animDone = false;
                     if (UiAnimator != null)
                     {
-                        UiAnimator.AnimateAIPlayCard(card, aiPlayer, () => animDone = true);
+                        UiAnimator.AnimateAIPlayCard(card, aiPlayer,target, () => animDone = true);
                         float timer = 0f;
                         while (!animDone && timer < 3f) { timer += Time.deltaTime; yield return null; }
                     }
@@ -1406,12 +1413,12 @@ namespace AngelVSZombie
         }
 
 
-        private System.Collections.IEnumerator AiZombieDecisionRoutine(PlayerData aiPlayer, CardDefinition zombieCard)
+        private IEnumerator AiZombieDecisionRoutine(PlayerData aiPlayer, CardDefinition zombieCard)
         {
             Debug.Log($"[AI-Zombie] AiZombieDecisionRoutine برای {aiPlayer.Definition.PlayerName} شروع شد.");
-            yield return new UnityEngine.WaitForSeconds(2f);
+            yield return new WaitForSeconds(2f);
 
-            _aiPlayer = new AiPlayer(aiPlayer, _engine, _hardness);
+            _aiPlayer = new AiPlayer(aiPlayer, _engine, _hardness, CanCardEffectExecute);
             bool useAngel = _aiPlayer.DecideUseAngel();
 
             UI.ClearZombiePlace();
@@ -2689,7 +2696,8 @@ namespace AngelVSZombie
                     return _gameData.Players.Any(p => !p.IsAlive); // حمله ارواح فقط با وجود مرده کار می‌کند
                 case CardType.GraveRubber:
                     return _gameData.Players.Any(p => !p.IsAlive); // مرده خوری فقط با وجود مرده کار می‌کند
-
+                case CardType.Angel:
+                    return false;
                 default:
                     return true; // بقیه کارت‌ها (حمله، برزدن، اوراکل و...) قابل اجرا هستند
             }

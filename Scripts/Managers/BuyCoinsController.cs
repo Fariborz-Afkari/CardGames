@@ -1,166 +1,106 @@
+
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
-namespace Managers { 
-public class BuyCoinsController : MonoBehaviour
+
+namespace Managers
 {
-    [Header("Buttons")]
-    [SerializeField] private Button button500;
-    [SerializeField] private Button button1000;
-    [SerializeField] private Button button10000;
-    [SerializeField] private Button buttonBack;
-
-    [Header("Scene")]
-    [SerializeField] private string mainSceneName = "CartGamesFirst";
-
-
-    private void Awake()
+    public class BuyCoinsController : MonoBehaviour
     {
-        FindButtons();
-        SetupButtons();
+        [Header("Buttons")]
+        [SerializeField] private Button button100;
+        [SerializeField] private Button button200;
+        [SerializeField] private Button button1000;
+        [SerializeField] private Button buttonBack;
+
+        [Header("Bazaar")]
+        [SerializeField] private BazaarConnection bazaarConnection;
+
+        [Header("Scene")]
+        [SerializeField] private string mainSceneName = "CartGamesFirst";
+
+        private void Awake()
+        {
+            FindButtons();
+            SetupButtons();
+        }
+
+        private void FindButtons()
+        {
+            if (button100 == null)
+            {
+                GameObject obj = GameObject.Find("Button_100");
+                if (obj != null)
+                    button100 = obj.GetComponent<Button>();
+            }
+
+            if (button200 == null)
+            {
+                GameObject obj = GameObject.Find("Button_200");
+                if (obj != null)
+                    button200 = obj.GetComponent<Button>();
+            }
+
+            if (button1000 == null)
+            {
+                GameObject obj = GameObject.Find("Button_1000");
+                if (obj != null)
+                    button1000 = obj.GetComponent<Button>();
+            }
+
+            if (buttonBack == null)
+            {
+                GameObject obj = GameObject.Find("Button_Back");
+                if (obj != null)
+                    buttonBack = obj.GetComponent<Button>();
+            }
+        }
+
+        private void SetupButtons()
+        {
+            if (button100 != null)
+                button100.onClick.AddListener(Buy100);
+
+            if (button200 != null)
+                button200.onClick.AddListener(Buy200);
+
+            if (button1000 != null)
+                button1000.onClick.AddListener(Buy1000);
+
+            if (buttonBack != null)
+                buttonBack.onClick.AddListener(BackToMainScene);
+        }
+
+        private void Buy100()
+        {
+            StartPurchase("coins_100", 100);
+        }
+
+        private void Buy200()
+        {
+            StartPurchase("coins_200", 200);
+        }
+
+        private void Buy1000()
+        {
+            StartPurchase("coins_1000", 1000);
+        }
+
+        private async void StartPurchase(string productId, int amount)
+        {
+            if (bazaarConnection == null)
+            {
+                Debug.LogError("BazaarConnection is not assigned!");
+                return;
+            }
+
+            await bazaarConnection.BuyProduct(productId, amount);
+        }
+
+        private void BackToMainScene()
+        {
+            if (!string.IsNullOrEmpty(mainSceneName))
+                SceneManager.LoadScene(mainSceneName);
+        }
     }
-
-
-    // ==================================================
-    // Find Buttons
-    // ==================================================
-
-    private void FindButtons()
-    {
-        if (button500 == null)
-        {
-            GameObject obj = GameObject.Find("Button_500");
-
-            if (obj != null)
-                button500 = obj.GetComponent<Button>();
-        }
-
-
-        if (button1000 == null)
-        {
-            GameObject obj = GameObject.Find("Button_1000");
-
-            if (obj != null)
-                button1000 = obj.GetComponent<Button>();
-        }
-
-
-        if (button10000 == null)
-        {
-            GameObject obj = GameObject.Find("Button_10000");
-
-            if (obj != null)
-                button10000 = obj.GetComponent<Button>();
-        }
-
-
-        if (buttonBack == null)
-        {
-            GameObject obj = GameObject.Find("Button_Back");
-
-            if (obj != null)
-                buttonBack = obj.GetComponent<Button>();
-        }
-    }
-
-
-    // ==================================================
-    // Setup
-    // ==================================================
-
-    private void SetupButtons()
-    {
-        if (button500 != null)
-        {
-            button500.onClick.RemoveListener(Add500Coins);
-            button500.onClick.AddListener(Add500Coins);
-        }
-
-
-        if (button1000 != null)
-        {
-            button1000.onClick.RemoveListener(Add1000Coins);
-            button1000.onClick.AddListener(Add1000Coins);
-        }
-
-
-        if (button10000 != null)
-        {
-            button10000.onClick.RemoveListener(Add10000Coins);
-            button10000.onClick.AddListener(Add10000Coins);
-        }
-
-
-        if (buttonBack != null)
-        {
-            buttonBack.onClick.RemoveListener(BackToMainScene);
-            buttonBack.onClick.AddListener(BackToMainScene);
-        }
-    }
-
-
-    // ==================================================
-    // 500 Coins
-    // ==================================================
-
-    private void Add500Coins()
-    {
-        AddCoins(500);
-    }
-
-
-    // ==================================================
-    // 1000 Coins
-    // ==================================================
-
-    private void Add1000Coins()
-    {
-        AddCoins(1000);
-    }
-
-
-    // ==================================================
-    // 10000 Coins
-    // ==================================================
-
-    private void Add10000Coins()
-    {
-        AddCoins(10000);
-    }
-
-
-    // ==================================================
-    // Add Coins
-    // ==================================================
-
-    private void AddCoins(int amount)
-    {
-        PlayerData.AddCoins(amount);
-
-        Debug.Log(
-            $"{amount} coins added. " +
-            $"Total coins: {PlayerData.Coins}"
-        );
-    }
-
-
-    // ==================================================
-    // Back
-    // ==================================================
-
-    private void BackToMainScene()
-    {
-        if (string.IsNullOrEmpty(mainSceneName))
-        {
-            Debug.LogError(
-                "Main Scene Name is empty."
-            );
-
-            return;
-        }
-
-
-        SceneManager.LoadScene(mainSceneName);
-    }
-}
 }

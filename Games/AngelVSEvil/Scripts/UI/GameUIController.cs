@@ -23,8 +23,9 @@ namespace AngelVSZombie
         public Button ContinueButton;
         public Button GroupGameButton;
         public Button HelpButton;
-        public Button StartPanelBackButton;
+        //public Button StartPanelBackButton;
         public Button SceneBackButton;
+        public string firstSceneName;
 
         [Header("New Game Panel")]
         public Slider PlayerNumSlider;
@@ -139,7 +140,7 @@ namespace AngelVSZombie
             if (ContinueButton != null) ContinueButton.onClick.AddListener(OnContinueClicked);
             if (GroupGameButton != null) GroupGameButton.onClick.AddListener(() => ShowPanel(GroupGamePanel));
             if (HelpButton != null) HelpButton.onClick.AddListener(() => ShowPanel(HelpPanel));
-            if (StartPanelBackButton != null) StartPanelBackButton.onClick.AddListener(OnBackClicked);
+            //if (StartPanelBackButton != null) StartPanelBackButton.onClick.AddListener(OnBackClicked);
 
             // ---------- NewGamePanel ----------
             SetupPlayerNumSlider();
@@ -153,8 +154,7 @@ namespace AngelVSZombie
                     {
                         FlowController.SaveGame();
                     }
-                    ShowPanel(StartPanel);
-                    UpdateContinueButtonState(); // بررسی مجدد اینکه دکمه Continue فعال شود
+                    SceneManager.LoadScene(firstSceneName);
                 });
             }
             if (Start_Button != null) Start_Button.onClick.AddListener(OnNewGameStartClicked);

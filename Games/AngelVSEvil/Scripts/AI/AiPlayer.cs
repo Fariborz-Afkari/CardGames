@@ -10,14 +10,39 @@ namespace AngelVSZombie
         private GameEngine _engine;
         private int _hardness;
         private bool _hasPlayedOracleThisTurn = false;
+        private System.Func<CardDefinition, bool> _canExecuteCallback; // ← جدید
 
-        public AiPlayer(PlayerData player, GameEngine engine, int hardness = 2)
+        public AiPlayer(PlayerData player, GameEngine engine, int hardness = 2, 
+                    System.Func<CardDefinition, bool> canExecuteCallback = null) // ← پارامتر جدید
         {
             Player = player;
             _engine = engine;
             _hardness = hardness;
+            _canExecuteCallback = canExecuteCallback;
+        }
+        private bool CanPlayInCurrentContext(CardDefinition card)
+        {
+            if (card == null) return false;
+
+            // کارت‌های حیوانی: فقط اگر ۲ یا بیشتر از همان نوع در دست باشد
+            if (IsAnimalCard(card.CardType))
+            {
+                int count = Player.Hand.Count(c => c.CardType == card.CardType);
+                return count >= 2;
+            }
+
+            // بقیه کارت‌ها: از منطق GameFlowController استفاده کن
+            if (_canExecuteCallback != null)
+                return _canExecuteCallback(card);
+
+            return true; // fallback
         }
 
+        private bool IsAnimalCard(CardType type)
+        {
+            return type == CardType.Cat || type == CardType.Rooster
+                || type == CardType.Lama || type == CardType.Squash;
+        }
         public List<CardDefinition> DecideCardsToPlay()
         {
             var result = new List<CardDefinition>();
@@ -25,11 +50,31 @@ namespace AngelVSZombie
 
             switch (_hardness)
             {
-                case 1: // Easy: تصادفی
-                    if (Random.value < 0.5f) return result;
-                    result.Add(Player.Hand[Random.Range(0, Player.Hand.Count)]);
-                    return result;
+                case 1: // Easy: تصادفی، اما فقط از بین کارت‌های معتبر
+                    if (Random.value < 0.5f) return result; // ۵۰٪ شانس بازی نکردن
 
+                    var playableCards = Player.Hand
+                        .Where(c => CanPlayInCurrentContext(c))
+                        .ToList();
+
+                    if (playableCards.Count == 0) return result;
+
+                    var selected = playableCards[Random.Range(0, playableCards.Count)];
+
+                    // اگر کارت حیوانی بود، همه‌ی نسخه‌های هم‌نوع را بازی کن (۲ یا ۳ تا)
+                    if (IsAnimalCard(selected.CardType))
+                    {
+                        var animalCards = Player.Hand
+                            .Where(c => c.CardType == selected.CardType)
+                            .Take(3)
+                            .ToList();
+                        result.AddRange(animalCards);
+                    }
+                    else
+                    {
+                        result.Add(selected);
+                    }
+                    return result;
                 case 2: // Normal: منطق قدیمی هارد
                     var normalCard = DecideOldHard();
                     if (normalCard != null) result.Add(normalCard);

@@ -479,17 +479,11 @@ namespace Managers
         {
             if (string.IsNullOrEmpty(settingsSceneName))
             {
-                Debug.LogError(
-                    "Settings Scene Name is empty."
-                );
+                Debug.LogError("Settings Scene Name is empty.");
 
                 return;
             }
-
-
-            SceneManager.LoadScene(
-                settingsSceneName
-            );
+            SceneManager.LoadScene(settingsSceneName);
         }
 
 
@@ -501,17 +495,11 @@ namespace Managers
         {
             if (string.IsNullOrEmpty(buyCoinsSceneName))
             {
-                Debug.LogError(
-                    "Buy Coins Scene Name is empty."
-                );
+                Debug.LogError("Buy Coins Scene Name is empty.");
 
                 return;
             }
-
-
-            SceneManager.LoadScene(
-                buyCoinsSceneName
-            );
+            SceneManager.LoadScene(buyCoinsSceneName);
         }
 
 

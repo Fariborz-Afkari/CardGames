@@ -453,7 +453,7 @@ namespace AngelVSZombie
             StartCoroutine(DrawRoutine(spriteToUse, from, toRect, onComplete, faceDown: true));
         }
 
-        public void AnimateAIPlayCard(CardDefinition card, PlayerData aiPlayer, System.Action onComplete = null)
+        public void AnimateAIPlayCard(CardDefinition card, PlayerData aiPlayer,Transform targetA, System.Action onComplete = null)
         {
             if (card == null || card.Image == null || Controller == null || aiPlayer == null)
             {
@@ -470,13 +470,14 @@ namespace AngelVSZombie
             }
 
             // مقصد: اولین اسلات تخته (والد کارت)
-            Transform toTransform = null;
-            if (Controller.BoardSlots.Count > 0 && Controller.BoardSlots[0] != null)
-            {
-                toTransform = Controller.BoardSlots[0].transform.parent != null
-                    ? Controller.BoardSlots[0].transform.parent
-                    : Controller.BoardSlots[0].transform;
-            }
+            //Transform toTransform = null;
+            //if (Controller.BoardSlots.Count > 1 && Controller.BoardSlots[1] != null)
+            //{
+            //    toTransform = Controller.BoardSlots[1].transform.parent != null
+            //        ? Controller.BoardSlots[1].transform.parent
+            //        : Controller.BoardSlots[1].transform;
+            //}
+            Transform toTransform = targetA;
 
             if (toTransform == null)
             {

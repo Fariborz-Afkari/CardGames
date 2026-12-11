@@ -126,12 +126,12 @@ namespace DeadManDraws
         // ============================================================
         public void AnimateBurnCards(PlayerData p)
         {
-            if (VerboseLog)
-                Debug.Log($"[Burn] called. player={(p != null ? p.PlayerName : "NULL")}, " +
-                          $"board={(p != null ? p.Board.Count : 0)}, " +
-                          $"controller={(Controller != null)}, " +
-                          $"burnDeck={(Controller != null && Controller.BurnDeckImage != null)}, " +
-                          $"slots={(Controller != null && Controller.Slots != null ? Controller.Slots.Count : 0)}");
+            //if (VerboseLog)
+            //    Debug.Log($"[Burn] called. player={(p != null ? p.PlayerName : "NULL")}, " +
+            //              $"board={(p != null ? p.Board.Count : 0)}, " +
+            //              $"controller={(Controller != null)}, " +
+            //              $"burnDeck={(Controller != null && Controller.BurnDeckImage != null)}, " +
+            //              $"slots={(Controller != null && Controller.Slots != null ? Controller.Slots.Count : 0)}");
 
             if (p == null || Controller == null) return;
             if (Controller.BurnDeckImage == null) return;
@@ -146,8 +146,8 @@ namespace DeadManDraws
                 var slot = Controller.Slots[i];
 
                 if (VerboseLog)
-                    Debug.Log($"[Burn] i={i}, card={(card != null ? card.Name : "NULL")}, " +
-                              $"cardImg={(card != null && card.Image != null)}, slot={(slot != null)}");
+                    //Debug.Log($"[Burn] i={i}, card={(card != null ? card.Name : "NULL")}, " +
+                    //          $"cardImg={(card != null && card.Image != null)}, slot={(slot != null)}");
 
                 if (card == null || card.Image == null) continue;
                 if (slot == null) continue;
